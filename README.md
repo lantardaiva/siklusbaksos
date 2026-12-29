@@ -16,10 +16,12 @@ Cara ini membuat situs diperbarui setiap kali repo berubah. Tombol Deploy di ata
 
 Halaman ini sengaja kosong. Peserta dimasukkan lewat Excel:
 
-1. Ambil `format-spreadsheet/Format-Peserta-Kosong.xlsx`, atau tekan **Master Peserta Bakti Sosial** lalu **Unduh Excel**.
+1. Ambil `format-spreadsheet/Format-Peserta-Kosong.xlsx`, atau unduh dari **Master Peserta Bakti Sosial**.
 2. Isi lembar **Peserta**. Kolom B sampai D wajib: Nama, Peran (Operator atau Tim Medis), dan Tim. Kolom E sampai L (posisi per sesi) opsional. Bila kosong, halaman membagi posisinya.
 3. Ubah jumlah orang di lembar **Role** bila perlu.
-4. Tekan **Impor Excel**.
+4. Buka **Master Peserta Bakti Sosial**, masukkan kode admin, lalu tekan **Impor Excel**.
+
+Tanpa kode admin, halaman hanya bisa dilihat, dicari, dicetak, dan disimpan. Kodenya tidak ditulis di repo ini.
 
 Data hanya tersimpan di browser yang dipakai, jadi tidak ikut terunggah ke repo ini. Untuk membagikan siklus yang sudah terisi, tekan **Simpan berkas** atau **Cetak**, lalu kirim berkasnya. Repo ini publik, jadi jangan mengunggah berkas yang berisi nama peserta.
 
