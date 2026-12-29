@@ -1,0 +1,7 @@
+{
+  "name": "siklusbaksos",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "dependencies": { "@vercel/blob": "^3.0.1" }
+}

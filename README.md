@@ -1,6 +1,6 @@
 # Siklus Bakti Sosial
 
-Siklus jaga pemeriksaan kesehatan dan sirkumsisi, 7 dan 8 Januari 2027. Satu halaman HTML, tanpa server dan tanpa proses build.
+Siklus jaga pemeriksaan kesehatan dan sirkumsisi, 7 dan 8 Januari 2027. Satu halaman HTML dan satu fungsi Vercel (`api/siklus.js`) untuk menyimpan siklus bersama.
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Flantardaiva%2Fsiklusbaksos&project-name=siklusbaksos&repository-name=siklusbaksos)
 
@@ -11,6 +11,17 @@ Siklus jaga pemeriksaan kesehatan dan sirkumsisi, 7 dan 8 Januari 2027. Satu hal
 3. Tekan **Deploy**. Semua pengaturan sudah ada di `vercel.json`, jadi tidak ada yang perlu diisi.
 
 Cara ini membuat situs diperbarui setiap kali repo berubah. Tombol Deploy di atas membuat salinan repo baru, jadi pakai itu hanya untuk akun lain.
+
+## Mengaktifkan penyimpanan bersama
+
+Sekali saja, supaya hasil edit admin terlihat oleh semua pengunjung:
+
+1. Di proyek Vercel, buka tab **Storage**, tekan **Create Storage**, lalu pilih **Blob**.
+2. Tekan **Continue**, lalu atur akses ke **Private**. Pilih wilayah Singapore.
+3. Hubungkan ke proyek `siklusbaksos`.
+4. Buka **Deployments**, lalu **Redeploy** versi terakhir.
+
+Selama belum aktif, perubahan hanya tersimpan di browser admin.
 
 ## Mengisi peserta dan role
 
@@ -23,12 +34,13 @@ Halaman ini sengaja kosong. Peserta dimasukkan lewat Excel:
 
 Tanpa kode admin, halaman hanya bisa dilihat, dicari, dicetak, dan disimpan. Kodenya tidak ditulis di repo ini.
 
-Data hanya tersimpan di browser yang dipakai, jadi tidak ikut terunggah ke repo ini. Untuk membagikan siklus yang sudah terisi, tekan **Simpan berkas** atau **Cetak**, lalu kirim berkasnya. Repo ini publik, jadi jangan mengunggah berkas yang berisi nama peserta.
+Setelah penyimpanan aktif, setiap perubahan admin tersimpan otomatis dan terlihat oleh semua pengunjung dalam satu sampai dua menit, termasuk nama peserta. Data itu ada di Vercel Blob, bukan di repo ini. Repo ini publik, jadi jangan mengunggah berkas yang berisi nama peserta.
 
 ## Isi
 
 | Berkas | Isi |
 | --- | --- |
 | `public/index.html` | Halaman siklus |
+| `api/siklus.js` | Membaca dan menyimpan siklus. Menyimpan perlu kode admin |
 | `format-spreadsheet/` | Format Excel kosong, dengan petunjuk di lembar pertama |
 | `vercel.json` | Pengaturan Vercel, termasuk larangan indeks mesin pencari |
