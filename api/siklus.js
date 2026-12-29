@@ -24,7 +24,7 @@ const baca = async (useCache) => {
 
 const sah = (sesi) =>
   Array.isArray(sesi) && sesi.length === 4 &&
-  sesi.every((x) => Array.isArray(x) && x.length === 4 && x.every((S) =>
+  sesi.every((x) => Array.isArray(x) && x.length === 8 && x.every((S) =>
     S && typeof S === 'object' && Object.keys(S).sort().join() === PERAN &&
     Object.values(S).every((a) => Array.isArray(a) && a.length <= 500 && a.every((n) => typeof n === 'string' && n.length <= 200))));
 

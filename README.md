@@ -1,6 +1,6 @@
 # Siklus Bakti Sosial
 
-Siklus jaga pemeriksaan kesehatan dan sirkumsisi, 7 dan 8 Januari 2027. Satu halaman HTML dan satu fungsi Vercel (`api/siklus.js`) untuk menyimpan siklus bersama.
+Siklus jaga pemeriksaan kesehatan dan sirkumsisi, 7 dan 8 Januari 2027, pukul 08.00 sampai 17.00. Visus dan Poli Obgyn sampai 12.00. Satu halaman HTML dan satu fungsi Vercel (`api/siklus.js`) untuk menyimpan siklus bersama.
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Flantardaiva%2Fsiklusbaksos&project-name=siklusbaksos&repository-name=siklusbaksos)
 
@@ -28,7 +28,7 @@ Selama belum aktif, perubahan hanya tersimpan di browser admin.
 Halaman ini sengaja kosong. Peserta dimasukkan lewat Excel:
 
 1. Ambil `format-spreadsheet/Format-Peserta-Kosong.xlsx`, atau unduh dari **Master Peserta Bakti Sosial**.
-2. Isi lembar **Peserta**. Kolom B sampai D wajib: Nama, Peran (Operator atau Tim Medis), dan Tim. Kolom E sampai L (posisi per sesi) opsional. Bila kosong, halaman membagi posisinya.
+2. Isi lembar **Peserta**. Kolom B sampai D wajib: Nama, Peran (Operator atau Tim Medis), dan Tim. Kolom E sampai T (posisi per sesi) opsional. Bila kosong, halaman membagi posisinya.
 3. Ubah jumlah orang di lembar **Role** bila perlu.
 4. Buka **Master Peserta Bakti Sosial**, masukkan kode admin, lalu tekan **Impor Excel**.
 
