@@ -1,7 +1,7 @@
 // Siklus bersama: GET untuk semua pengunjung, POST (baca versi terbaru) dan PUT (simpan) hanya dengan kode admin.
 import { pbkdf2, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
-import { get, put, BlobPreconditionFailedError } from '@vercel/blob';
+import { get, head, put, BlobNotFoundError, BlobPreconditionFailedError } from '@vercel/blob';
 
 const BERKAS = 'siklus.json';
 const HASH = Buffer.from('/WXYz+cKjSxsDPdEFA2W2SbYF95kXFrlFyNn48S0n2I=', 'base64'); // sama dengan ADM di public/index.html
@@ -23,7 +23,14 @@ const kodeBenar = async (request) => {
 };
 
 const baca = async (useCache) => {
-  const b = await get(BERKAS, { access: 'private', useCache });
+  let b;
+  if (useCache) b = await get(BERKAS, { access: 'private' });
+  else {
+    // tanpa cache, Blob menjawab 400 (bukan 404) bila berkas belum ada, jadi keberadaannya diperiksa lewat head
+    try { await head(BERKAS); } catch (e) { if (e instanceof BlobNotFoundError) return { v: null }; throw e; }
+    // versi dari cache tetap aman: bila sudah usang, simpan ditolak dengan 409
+    b = await get(BERKAS, { access: 'private', useCache: false }).catch(() => get(BERKAS, { access: 'private' }));
+  }
   return b ? { v: versi(b.blob.etag), data: await new Response(b.stream).json() } : { v: null };
 };
 
