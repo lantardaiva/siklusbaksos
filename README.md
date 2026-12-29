@@ -23,6 +23,10 @@ Sekali saja, supaya hasil edit admin terlihat oleh semua pengunjung:
 
 Selama belum aktif, perubahan hanya tersimpan di browser admin.
 
+## Mengatur tahun, titik, dan jam
+
+Buka **Master Peserta Bakti Sosial**, masukkan kode admin, lalu pilih lembar **Acara**. Di sana ada judul, nama acara, tahun, titik (nama, tanggal, tim), dan jam sesi. Atur titik lebih dulu sebelum mengisi Excel, karena pilihan Tim di Excel mengikuti nama titik. Bila titik berubah, unduh Excel lagi dari halaman.
+
 ## Mengisi peserta dan role
 
 Halaman ini sengaja kosong. Peserta dimasukkan lewat Excel:

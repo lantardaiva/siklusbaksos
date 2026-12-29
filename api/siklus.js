@@ -19,14 +19,20 @@ const kodeBenar = async (request) => {
 
 const baca = async (useCache) => {
   const b = await get(BERKAS, { access: 'private', useCache });
-  return b ? { v: versi(b.blob.etag), sesi: await new Response(b.stream).json() } : { v: null };
+  return b ? { v: versi(b.blob.etag), data: await new Response(b.stream).json() } : { v: null };
 };
 
-const sah = (sesi) =>
-  Array.isArray(sesi) && sesi.length === 4 &&
-  sesi.every((x) => Array.isArray(x) && x.length === 8 && x.every((S) =>
-    S && typeof S === 'object' && Object.keys(S).sort().join() === PERAN &&
-    Object.values(S).every((a) => Array.isArray(a) && a.length <= 500 && a.every((n) => typeof n === 'string' && n.length <= 200))));
+const teksPendek = (t, maks) => typeof t === 'string' && t.length <= maks;
+const sahAcara = (a) =>
+  a === undefined || (a && teksPendek(a.judul, 80) && teksPendek(a.nama, 100) && teksPendek(a.ket, 100) &&
+    Number.isInteger(a.tahun) && Array.isArray(a.jam) && a.jam.length === 8 && a.jam.every((j) => /^\d\d\.\d\d–\d\d\.\d\d$/.test(j)));
+const sahSesi = (S) =>
+  S && typeof S === 'object' && Object.keys(S).sort().join() === PERAN &&
+  Object.values(S).every((a) => Array.isArray(a) && a.length <= 500 && a.every((n) => teksPendek(n, 200)));
+const sah = (data) =>
+  Array.isArray(data) && data.length >= 1 && data.length <= 40 &&
+  data.every((x) => x && typeof x === 'object' && teksPendek(x.nama, 80) && /^[A-Z]$/.test(x.tim) && /^[A-Z][a-z]+$/.test(x.hari) &&
+    /^\d{1,2} [A-Z][a-z]+ \d{4}$/.test(x.tgl) && sahAcara(x.acara) && Array.isArray(x.sesi) && x.sesi.length === 8 && x.sesi.every(sahSesi));
 
 export async function GET() {
   if (!aktif()) return jawab({}, 503);
@@ -45,10 +51,10 @@ export async function PUT(request) {
   const teks = await request.text();
   let isi;
   try { isi = teks.length < 1e6 && JSON.parse(teks); } catch {}
-  if (!isi || !sah(isi.sesi) || !(isi.v === null || typeof isi.v === 'string')) return jawab({}, 400);
+  if (!isi || !sah(isi.data) || !(isi.v === null || typeof isi.v === 'string')) return jawab({}, 400);
   try {
     // tanpa versi: hanya boleh membuat berkas pertama, tidak menimpa yang sudah ada
-    const b = await put(BERKAS, JSON.stringify(isi.sesi), { access: 'private', contentType: 'application/json', ...(isi.v ? { ifMatch: isi.v, allowOverwrite: true } : {}) });
+    const b = await put(BERKAS, JSON.stringify(isi.data), { access: 'private', contentType: 'application/json', ...(isi.v ? { ifMatch: isi.v, allowOverwrite: true } : {}) });
     return jawab({ v: versi(b.etag) });
   } catch (e) {
     if (e instanceof BlobPreconditionFailedError || (!isi.v && (await baca(false)).v)) return jawab({}, 409);

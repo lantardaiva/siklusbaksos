@@ -52,6 +52,7 @@ body.kosong .n.ks{color:var(--mute);font-weight:400;text-decoration:none}.n.ks{c
 .gr input,.gr select{border:0;border-radius:0;min-height:36px;width:100%;font-size:14px;padding:0 9px;margin:0;background:transparent}.gr .nmx input{width:290px}
 .gr input:focus-visible,.gr select:focus-visible{outline:2px solid #1f66b8;outline-offset:-2px}.gr tr.baru td{background:#fff9d6}
 .gr .hp{min-height:32px;padding:0 10px;font-size:14px;color:#b3261e;border-color:transparent}.gr .jm{display:flex;align-items:center;gap:8px}.gr .jm button{min-height:32px;width:36px;padding:0}.gr .jm b{min-width:1.6em;text-align:center}.gr .kr{color:#b3261e;font-weight:700}
+.ac{padding:4px max(16px,2vw) 24px}.ac h3{font-size:16px;margin:18px 0 8px}.ac p{font-size:14px;color:var(--mute)}.af{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px 16px}.af label input{width:100%}.aj{display:flex;align-items:center;gap:8px;font-size:14px}.aj b{min-width:52px}.aj input{width:84px}.ac .af+p{margin-top:12px}.ac .gr{min-width:0;border-top:1px solid var(--line);border-left:1px solid var(--line);margin-bottom:10px}.ac .gr input{min-width:210px}.ac .gr input[type=date]{min-width:150px}
 .st{display:flex;overflow-x:auto;background:#e7ecef;padding:0 max(16px,2vw)}.st button{border:0;border-radius:0;background:transparent;white-space:nowrap;flex:none}.st .on{background:#fff;box-shadow:inset 0 -3px var(--ink)}
 #ok,#cok{background:var(--ink);color:#fff}
 @page{size:A4 portrait;margin:7mm}
@@ -80,7 +81,7 @@ html:not(.js) .bar,html:not(.js) .aksi{display:none}html:not(.js) section{overfl
  .pemkes .mx .lab{width:14.5%}.pemkes{--f:9.5pt;--g:13pt;--h:6pt}.pemkes.kartu{--g:11pt}.sirkumsisi{--f:7pt;--g:2pt;--h:.9pt}.sirkumsisi.kartu{--f:7.6pt;--g:4.5pt;--h:2.5pt}
 }
 </style></head><body>
-<header><div><h1>Siklus Baksosnas 2027</h1><p>Pemkes dan sirkumsisi, 08.00–17.00. Contoh, pembagian belum final.</p></div><div class="aksi"><button id="master">Master Peserta Bakti Sosial</button><button id="kunci" hidden="">Kunci</button><button id="cetak"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V3h10v5M7 17H3V8h18v9h-4M7 13h10v8H7z"></path></svg>Cetak</button></div></header>
+<header><div><h1 id="h1">Siklus Baksosnas 2027</h1><p id="sub">Pemkes dan sirkumsisi, 08.00–17.00. Contoh pembagian.</p></div><div class="aksi"><button id="master">Master Peserta Bakti Sosial</button><button id="kunci" hidden="">Kunci</button><button id="cetak"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V3h10v5M7 17H3V8h18v9h-4M7 13h10v8H7z"></path></svg>Cetak</button></div></header>
 <div class="bar">
 <label for="t">Titik<select id="t"></select></label>
 <div class="seg tabs" id="v" role="group" aria-label="Tampilan"></div>
@@ -120,7 +121,13 @@ const KEY='siklus:'+h; let D=JSON.parse(RAW);
 try{D=JSON.parse(localStorage.getItem(KEY))||D}catch{}
 let ss=0,view='terintegrasi',gaya='tabel',q='',pick=null;
 const N=(t,s,r,i,c='')=>{const p=D[t].sesi[s][r][i];return p===undefined?'':`<button class="n${p===''?' ks':p===q?' hit':''}" data-p="${t},${s},${r},${i}">${esc(p)||'Kosong'}${c}</button>`};
-const top_=(t,h)=>`<div class="top"><div><h2>${h}</h2><p>Bakti Sosial Nasional 2027, contoh pembagian</p></div><div class="r">${esc(D[t].nama)}<br>${D[t].hari}, ${D[t].tgl}</div></div>`;
+// pengaturan acara menempel di titik pertama, jadi ikut tersimpan, terbagi, dan bisa diurungkan bersama siklus
+const ACARA={judul:'Siklus Baksosnas',nama:'Bakti Sosial Nasional',tahun:2027,ket:'contoh pembagian',jam:[...JAM]},acara=()=>D[0].acara||ACARA;
+const TIM=[],judul=()=>`${acara().judul} ${acara().tahun}`;
+const sub=()=>{const k=acara().ket;return`Pemkes dan sirkumsisi, ${JAM[0].split('–')[0]}–${JAM.at(-1).split('–')[1]}.${k?` ${k[0].toUpperCase()+k.slice(1)}.`:''}`};
+const segar=()=>{JAM.splice(0,JAM.length,...acara().jam);TIM.splice(0,TIM.length,...new Set(D.map(x=>x.tim)));document.title=$('h1').textContent=judul();$('sub').textContent=sub();
+ const o='<option value="semua">Semua titik</option>'+D.map((x,i)=>`<option value="${i}">${esc(x.nama)} (${x.hari})</option>`).join('');if($('t')._o!==o){const v=$('t').value;$('t').innerHTML=$('t')._o=o;$('t').value=v==='semua'||D[v]?v||'0':'0'}};
+const top_=(t,h)=>`<div class="top"><div><h2>${h}</h2><p>${esc(`${acara().nama} ${acara().tahun}${acara().ket&&', '+acara().ket}`)}</p></div><div class="r">${esc(D[t].nama)}<br>${D[t].hari}, ${D[t].tgl}</div></div>`;
 const LB=(t,s,r)=>D[t].sesi[s][r].map((_,i)=>`<span class="b">${N(t,s,r,i)}</span>`).join('')||`<span class="b">${/rest/.test(r)?'Tidak ada':'Belum perlu'}</span>`;
 const buka=(r,h)=>BLOK[h][1].some(s=>!TUTUP(r,s));
 const row=(t,h,l,r,c)=>!buka(r,h)?'':`<tr class="${c}"><td class="lab" ${lb(r)}>${esc(l)}</td>${BLOK[h][1].map(s=>`<td class="c c${s}" ${bg(r)}>${LB(t,s,r)}</td>`).join('')}</tr>`;
@@ -143,6 +150,7 @@ let masukAdmin='',kode='';try{masukAdmin=sessionStorage.getItem('adm');kode=sess
 const SRV=/^http/.test(location.protocol);let siap=!SRV;   // di situs, jangan buka edit sebelum versi terbaru dimuat
 const admin=()=>siap&&masukAdmin===ADM;
 function draw(){
+ segar();
  $('nm').innerHTML=all().map(p=>`<option value="${esc(p)}">`).join('');
  const T=$('t').value, ts=T==='semua'?D.map((_,i)=>i):[+T];
  $('m').innerHTML=view==='orang'?orang():ts.map(t=>hal(t,view,gaya)).join('');
@@ -153,7 +161,6 @@ function draw(){
  document.body.classList.toggle('kosong',!ada);
  $('master').disabled=!siap;$('hint').textContent=!siap?'':!ada?'Belum ada peserta. '+(ad?'':'Admin: ')+'Tekan Master Peserta Bakti Sosial, lalu Impor Excel. Di Excel cukup isi Nama, Peran, dan Tim.':view==='orang'||!ad?'':'Ketuk satu nama untuk menukarnya. Pertukaran hanya di sesi yang sama dan dalam kelompok yang sama (operator atau tim medis), jadi tidak ada orang yang bertugas ganda.';
 }
-$('t').innerHTML='<option value="semua">Semua titik</option>'+D.map((x,i)=>`<option value="${i}">${esc(x.nama)} (${x.hari})</option>`).join('');$('t').value='0';
 $('t').onchange=draw;
 $('q').oninput=e=>{q=e.target.value.trim();if(!q||all().includes(q))draw()};
 $('v').onclick=e=>{const b=e.target.closest('[data-v]');if(b){view=b.dataset.v;draw()}};
@@ -169,8 +176,8 @@ $('no').onclick=()=>$('d').close();
 $('ok').onclick=()=>{const S=D[pick.t].sesi[pick.s],[k,j]=$('ds').value.split(',');[S[pick.r][pick.i],S[k][j]]=[S[k][j],S[pick.r][pick.i]];
  for(const x of['rest','oprest'])S[x]=S[x].filter(Boolean);
  simpanD();$('d').close();draw()};
-$('cetak').onclick=()=>{$('cp').textContent='Di jendela cetak, Anda juga bisa menyimpannya sebagai PDF.';$('cv').value=view;$('cg').value=gaya;$('ct').value=$('t').value;$('cv').onchange();$('c').showModal()};
-$('cv').innerHTML=VIEW.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');$('cg').innerHTML=GAYA.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');$('ct').innerHTML=$('t').innerHTML;
+$('cetak').onclick=()=>{$('cp').textContent='Di jendela cetak, Anda juga bisa menyimpannya sebagai PDF.';$('cv').value=view;$('cg').value=gaya;$('ct').innerHTML=$('t').innerHTML;$('ct').value=$('t').value;$('cv').onchange();$('c').showModal()};
+$('cv').innerHTML=VIEW.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');$('cg').innerHTML=GAYA.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
 $('cv').onchange=()=>{const o=$('cv').value==='orang';$('ct').disabled=$('cg').disabled=o;$('cok').disabled=o&&!all().includes(q);if(o)$('cp').textContent=q&&all().includes(q)?'Jadwal '+q+' akan dicetak.':'Pilih dulu satu nama di kolom Cari nama.'};
 $('cno').onclick=()=>$('c').close();
 $('cok').onclick=()=>{view=$('cv').value;gaya=$('cg').value;if(view!=='orang')$('t').value=$('ct').value;$('c').close();draw();
@@ -178,24 +185,26 @@ $('cok').onclick=()=>{view=$('cv').value;gaya=$('cg').value;if(view!=='orang')$(
  let ada=false;addEventListener('beforeprint',()=>ada=true,{once:true});try{print()}catch{}
  setTimeout(()=>{if(!ada){$('cp').textContent='Jendela cetak tidak terbuka di sini. Ketuk ikon Bagikan lalu Print, atau buka berkas ini di Safari atau Chrome.';$('c').showModal()}},1500)};
 const cadangan=()=>{const p=q;q='';const x='<p class="fb">Tombol tidak aktif di pratinjau ini. Untuk mencetak, ketuk Bagikan, lalu pilih Print.</p>'+D.map((_,t)=>hal(t,'terintegrasi',gaya)).join('');q=p;return x};
-$('simpan').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([SRC.replace(RAW,()=>JSON.stringify(D).replace(/</g,'\\u003c')).replace(/(<main id="m">)[^]*?(<\/main>)/,(_,a,b)=>a+cadangan()+b)],{type:'text/html'}));a.download='Siklus-Baksosnas-2027.html';a.click()};
+$('simpan').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([SRC.replace(RAW,()=>JSON.stringify(D).replace(/</g,'\\u003c')).replace(/(<main id="m">)[^]*?(<\/main>)/,(_,a,b)=>a+cadangan()+b).replace(/(<title>)[^<]*/,(_,a)=>a+esc(judul())).replace(/(<h1 id="h1">)[^<]*/,(_,a)=>a+esc(judul())).replace(/(<p id="sub">)[^<]*/,(_,a)=>a+esc(sub()))],{type:'text/html'}));a.download=judul().replace(/[^\p{L}\d]+/gu,'-')+'.html';a.click()};
 $('reset').onclick=()=>{if(confirm(server?'Kembalikan siklus di situs ke susunan awal untuk semua pengunjung? Semua peserta dan pertukaran di situs akan hilang.':'Hapus semua pertukaran dan kembali ke susunan awal?')){D=JSON.parse(RAW);simpanD();if(!server)try{localStorage.removeItem(KEY)}catch{}draw()}};
 const simpanD=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch{}if(server)jadwal()};
 // ---- Penyimpanan bersama di situs (api/siklus.js). Berkas yang dibuka langsung dari komputer tetap memakai browser saja.
 let server=false,versi=null,kotor=false,sibuk=false,macet=false,tunda;
 const stat=(t,salah,muat)=>{for(const e of document.querySelectorAll('.sm')){e.textContent=t;e.classList.toggle('salah',!!salah);if(muat){const b=document.createElement('button');b.textContent='Muat versi terbaru';b.onclick=muatUlang;e.append(b)}}};
 const lupa=()=>{masukAdmin=kode='';try{sessionStorage.removeItem('adm');sessionStorage.removeItem('kode')}catch{}};
-// siklus lama hanya sampai 12.00: tambah sesi siang dan bagikan orangnya
-const lengkapi=()=>{for(const x of D)while(x.sesi.length<JAM.length){const s=x.sesi.length,A=x.sesi[1],S={},org=g=>Object.keys(A).filter(r=>isOp(r)===(g==='op')).flatMap(r=>A[r]).filter(Boolean).sort();
- for(const r in A)S[r]=TUTUP(r,s)||/rest/.test(r)?[]:A[r].map(()=>'');S.rest=org('md');S.oprest=org('op');x.sesi.push(S)}isi()};
+const orangTim=x=>['md','op'].map(g=>Object.keys(x.sesi[0]).filter(r=>isOp(r)===(g==='op')).flatMap(r=>x.sesi[0][r]).filter(Boolean).sort());
+// sesi baru: jumlah posisi seperti contoh L, semua orang menunggu di cadangan sampai isi() membagi
+const sesiBaru=(L,s,[md,op])=>{const S={};for(const r in L)S[r]=TUTUP(r,s)||/rest/.test(r)?[]:L[r].map(()=>'');S.rest=[...md];S.oprest=[...op];return S};
+// siklus lama hanya sampai 12.00: tambah sesi siang
+const lengkapi=()=>{segar();for(const x of D)while(x.sesi.length<JAM.length)x.sesi.push(sesiBaru(x.sesi[1],x.sesi.length,orangTim(x)));isi()};
 const api=(method,body)=>fetch('/api/siklus',{method,body,headers:method==='GET'?{}:{'x-kode-admin':kode},signal:AbortSignal.timeout(20000)});
 const ambil=async()=>{let a=await api(masukAdmin===ADM&&kode?'POST':'GET');if(a.status===401){lupa();a=await api('GET')}
  if(a.status===503||a.status===404){server=false;siap=true;stat(admin()?'Penyimpanan bersama belum aktif. Perubahan hanya tersimpan di browser ini.':'',1);return}
- if(!a.ok)throw Error(a.status);const j=await a.json();if(j.sesi){j.sesi.forEach((S,i)=>D[i].sesi=S);lengkapi();urung=[];try{localStorage.setItem(KEY,JSON.stringify(D))}catch{}}versi=j.v;server=siap=true;macet=kotor=false;stat('')};
+ if(!a.ok)throw Error(a.status);const j=await a.json();if(j.data){if(Array.isArray(j.data[0]))j.data.forEach((S,i)=>D[i].sesi=S);else D=j.data;lengkapi();urung=[];try{localStorage.setItem(KEY,JSON.stringify(D))}catch{}}versi=j.v;server=siap=true;macet=kotor=false;stat('')};
 const muatUlang=async()=>{try{await ambil();draw();if($('mp').open)gambar()}catch{stat('Versi terbaru tidak bisa dimuat. Periksa internet Anda.',1,1)}};
 const jadwal=(ms=1500)=>{kotor=true;if(macet)return;if(ms<5000)stat('Menyimpan ke situs...');clearTimeout(tunda);tunda=setTimeout(kirim,ms)};
 const kirim=async()=>{if(sibuk||macet)return;sibuk=true;kotor=false;let ulang=0;
- try{const a=await api('PUT',JSON.stringify({v:versi,sesi:D.map(x=>x.sesi)}));
+ try{const a=await api('PUT',JSON.stringify({v:versi,data:D}));
   if(a.status===409){macet=kotor=true;stat('Belum tersimpan, karena siklus baru saja diubah di tempat lain. Muat versi terbaru, lalu ulangi perubahan Anda.',1,1)}
   else if(a.status===401){macet=kotor=true;stat('Belum tersimpan, karena kode admin tidak diterima. Tekan Kunci, lalu masukkan kode lagi.',1)}
   else if(!a.ok)throw Error(a.status);
@@ -204,8 +213,8 @@ const kirim=async()=>{if(sibuk||macet)return;sibuk=true;kotor=false;let ulang=0;
  sibuk=false;if(kotor)jadwal(ulang||1500)};
 addEventListener('beforeunload',e=>{if(server&&(kotor||sibuk))e.preventDefault()});
 // ---- Master peserta. Keanggotaan dibaca langsung dari siklus: tiap orang ada tepat sekali di tiap sesi (bertugas atau cadangan).
-const TIM=[...new Set(D.map(x=>x.tim))],titik=m=>D.filter(x=>x.tim===m),isOp=r=>/^op/.test(r),CD=g=>g==='op'?'oprest':'rest';
-const LS=[['op','Operator'],['md','Tim medis'],['pos','Role']];
+const titik=m=>D.filter(x=>x.tim===m),isOp=r=>/^op/.test(r),CD=g=>g==='op'?'oprest':'rest';
+const LS=[['op','Operator'],['md','Tim medis'],['pos','Role'],['acara','Acara']];
 let lembar='op',mtim='',mcari='',baru=new Set(),urung=[];
 const anggota=(m,g)=>{const S=titik(m)[0].sesi[0];return Object.keys(S).filter(r=>isOp(r)===(g==='op')).flatMap(r=>S[r]).filter(Boolean).sort((a,b)=>a.localeCompare(b))};
 const tugas=(x,s,p)=>{const S=x.sesi[s];for(const r in S){const i=S[r].indexOf(p);if(i>=0)return[r,i]}};
@@ -222,24 +231,54 @@ const ganti=(p,b,m)=>titik(m).forEach(x=>x.sesi.forEach((S,s)=>{const[r,i]=tugas
 const rapi=t=>t.normalize('NFC').replace(/\s+/g,' ').trim(),kembar=(p,kec)=>all().find(a=>a!==kec&&a.toLowerCase()===p.toLowerCase());
 const pesan=(t,salah)=>{$('ms').textContent=t;$('ms').className=salah?'salah':''};
 const ringkas=()=>{const k=D.reduce((n,x)=>n+kosong(x),0),n=g=>TIM.reduce((a,m)=>a+anggota(m,g).length,0);return`${n('op')} operator dan ${n('md')} tim medis. `+(k?`${k} posisi masih kosong.`:'Semua posisi terisi.')};
+const TG=t=>{const[d,b]=t.split(' ');return`${d} ${b.slice(0,3)}`};
+// hari ke-h tiap tim: tanggalnya bila sama di semua tim
+const HK=()=>Array.from({length:Math.max(...TIM.map(m=>titik(m).length))},(_,h)=>{const t=new Set(TIM.map(m=>titik(m)[h]?.tgl).filter(Boolean));return t.size===1?TG([...t][0]):`Hari ${h+1}`});
 const nt=m=>titik(m).map(x=>x.nama).join(' dan ');
 const optTim=m=>TIM.map(k=>`<option value="${k}"${k===m?' selected':''}>${esc(nt(k))}</option>`).join('');
 const SEMUA=[...PEM.map(r=>['Pemkes',...r]),['Sirkumsisi','meja','Meja (operator, asisten steril, asisten non steril)'],...SIR.map(r=>['Sirkumsisi',...r])];
 const peran=r=>r==='meja'?MEJA.map(m=>m[0]):[r];
 const aturJumlah=(r,d)=>{for(const x of D)x.sesi.forEach((S,s)=>{if(TUTUP(r,s))return;for(const k of peran(r)){if(d>0)S[k].push('');else{const p=S[k].pop(),c=S[CD(isOp(k)?'op':'md')];if(p){c.push(p);c.sort()}}}})},setJumlah=(r,d)=>ubah(()=>aturJumlah(r,d));
+const BLN='Januari Februari Maret April Mei Juni Juli Agustus September Oktober November Desember'.split(' '),HR=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const dua=n=>String(n).padStart(2,'0'),keIso=t=>{const[d,b,y]=t.split(' ');return`${y}-${dua(BLN.indexOf(b)+1)}-${dua(d)}`},dariIso=i=>{const d=new Date(i+'T00:00Z');return{hari:HR[d.getUTCDay()],tgl:`${d.getUTCDate()} ${BLN[d.getUTCMonth()]} ${d.getUTCFullYear()}`}};
+const namaTim=m=>`Tim ${TIM.indexOf(m)+1} (${nt(m)})`,opsiTim=m=>TIM.map(k=>`<option value="${k}"${k===m?' selected':''}>${esc(namaTim(k))}</option>`).join('')+'<option value="+">Tim baru</option>';
+const lembarAcara=()=>{const a=acara(),f=(k,l,x='')=>`<label>${l}<input data-a="${k}" value="${esc(String(a[k]))}" autocomplete="off" ${x}></label>`;
+ return`<div class="ac"><h3>Acara</h3><div class="af">${f('judul','Judul halaman','maxlength="60"')}${f('nama','Nama acara','maxlength="80"')}${f('tahun','Tahun','type="number" min="2000" max="2100"')}${f('ket','Keterangan (boleh kosong)','maxlength="80"')}</div>
+ <h3>Titik</h3><table class="gr"><thead><tr><th>Nama titik</th><th>Tanggal</th><th>Hari</th><th>Tim yang bertugas</th><th></th></tr></thead><tbody>${D.map((x,i)=>`<tr data-i="${i}"><td><input data-t="nama" value="${esc(x.nama)}" maxlength="60" aria-label="Nama titik ${i+1}" autocomplete="off"></td><td><input data-t="tgl" type="date" value="${keIso(x.tgl)}" aria-label="Tanggal ${esc(x.nama)}"></td><td>${x.hari}</td><td><select data-t="tim" aria-label="Tim ${esc(x.nama)}">${opsiTim(x.tim)}</select></td><td><button class="hp" data-th${D.length<2?' disabled':''} aria-label="Hapus titik ${esc(x.nama)}">Hapus</button></td></tr>`).join('')}</tbody></table><button id="tb">Tambah titik</button>
+ <h3>Jam sesi</h3><div class="af">${a.jam.map((j,i)=>{const[m,n]=j.split('–');return`<div class="aj" role="group" aria-label="Sesi ${i+1}"><b>Sesi ${i+1}</b><input inputmode="decimal" maxlength="5" data-j0="${i}" value="${m}" aria-label="Mulai sesi ${i+1}"><span>sampai</span><input inputmode="decimal" maxlength="5" data-j1="${i}" value="${n}" aria-label="Selesai sesi ${i+1}"></div>`}).join('')}</div><p>Visus dan Poli Obgyn hanya bertugas di sesi 1 sampai 4.</p></div>`};
+// ubah tanpa menggambar ulang lembar, supaya isian yang sedang diketik tidak hilang
+const ubahA=f=>{urung.push(JSON.stringify(D));D[0].acara=structuredClone(acara());f(D[0].acara);simpanD();draw();$('mu').disabled=false;pesan('Perubahan dipakai di semua halaman.')};
+const bentrok=(m,tgl,x)=>D.find(y=>y!==x&&y.tim===m&&y.tgl===tgl);
+const timBaru=()=>{let c=65;while(c<90&&D.some(x=>x.tim===String.fromCharCode(c)))c++;return String.fromCharCode(c)};
+const pindahTitik=(x,m)=>{const y=D.find(z=>z.tim===m&&z!==x),L=x.sesi[1],o=y?orangTim(y):[[],[]];x.tim=m;x.sesi=JAM.map((_,s)=>sesiBaru(L,s,o));segar()};
+const hilang=x=>{const n=titik(x.tim).length===1?orangTim(x).flat().length:0;return!n||confirm(`${x.nama} adalah satu-satunya titik tim ini, jadi ${n} orang di tim ini ikut terhapus. Lanjutkan?`)};
+const ubahAcara=e=>{const el=e.target,{a,t,j0,j1}=el.dataset,v=el.value;
+ if(a){let b=a==='tahun'?+v:rapi(v);if(a==='tahun'?!(Number.isInteger(b)&&b>=2000&&b<=2100):!b&&a!=='ket'){el.value=acara()[a];return pesan(a==='tahun'?'Tahun harus angka 2000 sampai 2100.':'Isian ini tidak boleh kosong.',1)}
+  ubahA(A=>{A[a]=b;if(a==='tahun')for(const x of D)Object.assign(x,dariIso(b+keIso(x.tgl).slice(4)))});if(a==='tahun'){gambar();pesan('Tahun diubah. Tanggal semua titik ikut pindah ke tahun itu, periksa harinya.')}return}
+ if(j0||j1){const i=+(j0??j1),w=v.trim().match(/^([01]?\d|2[0-3])[.:]([0-5]\d)$/),jm=w&&`${dua(+w[1])}.${w[2]}`;if(!jm){el.value=JAM[i].split('–')[j0?0:1];return pesan('Tulis jam seperti 08.00.',1)}el.value=jm;ubahA(A=>{const p=A.jam[i].split('–');p[j0?0:1]=jm;A.jam[i]=p.join('–')});
+  const s=JAM.findIndex((q,k)=>{const[m,n]=q.split('–');return m>=n||k&&m<JAM[k-1].split('–')[1]});if(s>=0)pesan(`Jam sesi ${s+1} belum berurutan. Periksa jam mulai dan selesainya.`,1);return}
+ if(!t)return;const x=D[+el.closest('tr').dataset.i];
+ if(t==='nama'){const b=rapi(v);if(!b||D.some(y=>y!==x&&kc(y.nama)===kc(b))){el.value=x.nama;return pesan(b?`${b} sudah ada di daftar titik.`:'Nama titik tidak boleh kosong.',1)}ubahA(()=>x.nama=b)}
+ if(t==='tgl'){if(!v||v<'2000')return;const b=dariIso(v);if(bentrok(x.tim,b.tgl,x)){el.value=keIso(x.tgl);return pesan(`Tim itu sudah bertugas di ${bentrok(x.tim,b.tgl,x).nama} pada ${b.tgl}.`,1)}ubahA(()=>Object.assign(x,b));el.closest('tr').children[2].textContent=x.hari}
+ if(t==='tim'){const m=v==='+'?timBaru():v,z=bentrok(m,x.tgl,x);if(z||!hilang(x)){el.value=x.tim;return z&&pesan(`Tim itu sudah bertugas di ${z.nama} pada ${x.tgl}.`,1)}ubah(()=>pindahTitik(x,m));pesan(`${x.nama} sekarang dipegang ${namaTim(m)}. ${ringkas()}`)}};
+const tambahTitik=()=>{let n=D.length+1;while(D.some(x=>kc(x.nama)===`titik ${n}`))n++;
+ ubah(()=>{const x={...structuredClone(D.at(-1)),nama:`Titik ${n}`,tim:''};delete x.acara;D.push(x);pindahTitik(x,timBaru())});pesan('Titik ditambahkan dengan tim baru yang masih kosong. Isi nama, tanggal, dan timnya.');const e=[...$('mg').querySelectorAll('[data-t=nama]')].at(-1);e.focus();e.select()};
+const hapusTitik=i=>{const x=D[i];if(!hilang(x))return;ubah(()=>{const a=acara();D.splice(i,1);D[0].acara=a;segar()});pesan(`${x.nama} dihapus. ${ringkas()}`)};
 function gambar(){
- $('mst').innerHTML=LS.map(([k,l])=>`<button data-l="${k}" class="${k===lembar?'on':''}" aria-pressed="${k===lembar}">${l}${k==='pos'?'':` (${TIM.reduce((a,m)=>a+anggota(m,k).length,0)})`}</button>`).join('');
+ for(const[k,h]of[['mm',optTim()],['mf','<option value="">Semua tim</option>'+optTim()]])if($(k)._o!==h){const v=$(k).value;$(k).innerHTML=$(k)._o=h;$(k).value=v;if($(k).selectedIndex<0)$(k).selectedIndex=0}mtim=$('mf').value;
+ $('mst').innerHTML=LS.map(([k,l])=>`<button data-l="${k}" class="${k===lembar?'on':''}" aria-pressed="${k===lembar}">${l}${k==='pos'||k==='acara'?'':` (${TIM.reduce((a,m)=>a+anggota(m,k).length,0)})`}</button>`).join('');
  pesan(ringkas());
- if(lembar==='pos'){
+ if(lembar==='acara')$('mg').innerHTML=lembarAcara();
+ else if(lembar==='pos'){
   $('mg').innerHTML=`<table class="gr"><thead><tr><th>Layanan</th><th>Role</th><th>Jumlah per sesi</th>${D.map(x=>`<th>${esc(x.nama)}</th>`).join('')}</tr></thead><tbody>`+SEMUA.map(([g,r,l])=>{const n=D[0].sesi[1][peran(r)[0]].length;return`<tr><td>${g}</td><td ${r==='meja'?'':lb(r)}><b>${esc(l)}</b></td><td><div class="jm"><button data-j="${r},-1" aria-label="Kurangi ${esc(l)}"${n<2?' disabled':''}>−</button><b>${n}</b><button data-j="${r},1" aria-label="Tambah ${esc(l)}">+</button></div></td>${D.map(x=>{const a=x.sesi.flatMap(S=>peran(r).flatMap(k=>S[k])),k=a.filter(p=>p==='').length;return`<td class="${k?'kr':''}">${k?`Kosong ${k} dari ${a.length}`:'Terisi semua'}</td>`}).join('')}</tr>`}).join('')
   +['md','op'].map(g=>`<tr><td>Cadangan</td><td><b>${g==='op'?'Operator':'Tim medis'}</b></td><td>Sesi 1 sampai ${JAM.length}</td>${D.map(x=>`<td>${x.sesi.map(S=>S[CD(g)].length).join(' / ')} orang</td>`).join('')}</tr>`).join('')+'</tbody></table>';
  }else{
   const L=TIM.filter(m=>!mtim||m===mtim).flatMap(m=>anggota(m,lembar).map(p=>[p,m])).filter(([p])=>p.toLowerCase().includes(mcari.toLowerCase())).sort((a,b)=>baru.has(b[0])-baru.has(a[0]));
-  const sel=(p,m)=>titik(m).map(x=>x.sesi.map((_,s)=>{const[r,i]=tugas(x,s,p),mj=MEJA.find(k=>k[0]===r);return/rest/.test(r)?'<td style="color:var(--mute)">Cadangan</td>':`<td style="background:${W[r][0]};color:${W[r][1]};font-weight:600">${mj?`Meja ${i+1}, ${mj[1]}`:esc(NAMA[r].replace(/^Pemkes, (?!PJ|Reg)|^Sirkumsisi, (?!PJ|Reg)/,''))}</td>`}).join('')).join('');
-  const hr=TIM.length&&titik(TIM[0]).map(x=>JAM.map((_,s)=>`<th>${x.tgl.split(' ').slice(0,2).join(' ').replace('Januari','Jan')}, sesi ${s+1}</th>`).join('')).join('');
+  const sel=(p,m)=>titik(m).map(x=>x.sesi.map((_,s)=>{const[r,i]=tugas(x,s,p),mj=MEJA.find(k=>k[0]===r);return/rest/.test(r)?'<td style="color:var(--mute)">Cadangan</td>':`<td style="background:${W[r][0]};color:${W[r][1]};font-weight:600">${mj?`Meja ${i+1}, ${mj[1]}`:esc(NAMA[r].replace(/^Pemkes, (?!PJ|Reg)|^Sirkumsisi, (?!PJ|Reg)/,''))}</td>`}).join('')).join('')+'<td></td>'.repeat((HK().length-titik(m).length)*JAM.length);
+  const hr=HK().map(h=>JAM.map((_,s)=>`<th>${h}, sesi ${s+1}</th>`).join('')).join('');
   $('mg').innerHTML=`<table class="gr"><thead><tr><th class="nr">No</th><th class="nmx">Nama</th><th>Tim (titik)</th><th>Bertugas</th>${hr}<th></th></tr></thead><tbody>${L.map(([p,m],i)=>`<tr data-p="${esc(p)}" data-m="${m}" class="${baru.has(p)?'baru':''}"><td class="nr">${i+1}</td><td class="nmx"><input value="${esc(p)}" aria-label="Nama baris ${i+1}" autocomplete="off"></td><td style="padding:0"><select aria-label="Tim ${esc(p)}">${optTim(m)}</select></td><td>${jumlah(m,p)} sesi</td>${sel(p,m)}<td><button class="hp" aria-label="Hapus ${esc(p)}">Hapus</button></td></tr>`).join('')||`<tr><td colspan="21">${all().length?'Tidak ada nama yang cocok.':'Belum ada peserta. Impor Excel, atau ketik nama di atas.'}</td></tr>`}</tbody></table>`;
  }
- $('mu').disabled=!urung.length;for(const e of document.querySelectorAll('#mtb .org'))e.hidden=lembar==='pos';
+ $('mu').disabled=!urung.length;for(const e of document.querySelectorAll('#mtb .org'))e.hidden=lembar==='pos'||lembar==='acara';
 }
 $('mtb').innerHTML=`<label class="org" for="mn">Tambah nama<input id="mn" placeholder="Ketik, atau tempel daftar dari Excel" autocomplete="off"></label><label class="org" for="mm">Ke tim<select id="mm">${optTim(TIM[0])}</select></label><button class="org" id="ma">Tambah</button><label class="org" for="mf">Tampilkan<select id="mf"><option value="">Semua tim</option>${optTim()}</select></label><label class="org" for="mc">Cari<input id="mc" type="search" autocomplete="off"></label><button id="mu">Urungkan</button><button id="mdl">Unduh Excel</button><button id="mim">Impor Excel</button><input type="file" id="mfile" accept=".xlsx,.csv" hidden aria-label="Berkas Excel atau CSV">`;
 const tambah=teks=>{const g=lembar,m=$('mm').value,ok=[],tolak=[];
@@ -266,10 +305,10 @@ $('mf').onchange=e=>{mtim=e.target.value;if(mtim)$('mm').value=mtim;gambar()};
 $('mc').oninput=e=>{mcari=e.target.value.trim();gambar()};
 $('mu').onclick=()=>{D=JSON.parse(urung.pop());simpanD();draw();gambar()};
 $('mst').onclick=e=>{const b=e.target.closest('[data-l]');if(b){lembar=b.dataset.l;gambar();$('mg').scrollTo(0,0)}};
-$('mg').onclick=e=>{const j=e.target.closest('[data-j]'),h=e.target.closest('.hp');
+$('mg').onclick=e=>{if(lembar==='acara'){const i=e.target.closest('[data-th]');if(i)hapusTitik(+i.closest('tr').dataset.i);if(e.target.id==='tb')tambahTitik();return}const j=e.target.closest('[data-j]'),h=e.target.closest('.hp');
  if(j){const[r,d]=j.dataset.j.split(',');setJumlah(r,+d);$('mg').querySelector(`[data-j="${r},${d}"]`).focus()}
  if(h){const{p,m}=h.closest('tr').dataset;ubah(()=>keluar(p,m));pesan(`${p} dihapus. ${ringkas()}`)}};
-$('mg').onchange=e=>{const tr=e.target.closest('tr'),{p,m}=tr.dataset;
+$('mg').onchange=e=>{if(lembar==='acara')return ubahAcara(e);const tr=e.target.closest('tr'),{p,m}=tr.dataset;
  if(e.target.matches('select')){const k=e.target.value,g=lembar;ubah(()=>{keluar(p,m);masuk(p,k,g)});pesan(`${p} dipindah ke ${nt(k)}. ${ringkas()}`);return}
  const b=rapi(e.target.value),x=b&&kembar(b,p);
  if(!b||x){e.target.value=p;pesan(b?`${x} sudah ada di daftar.`:'Nama tidak boleh kosong. Pakai Hapus untuk mengeluarkan orang.',1);return}
@@ -283,31 +322,30 @@ const zip=F=>{const en=new TextEncoder(),out=[],cd=[];let pos=0;
  const e=new DataView(new ArrayBuffer(22)),cl=cd.reduce((a,x)=>a+x.length,0);e.setUint32(0,0x06054b50,true);e.setUint16(8,F.length,true);e.setUint16(10,F.length,true);e.setUint32(12,cl,true);e.setUint32(16,pos,true);return new Blob([...out,...cd,e],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})};
 const kol=i=>(i>25?String.fromCharCode(64+(i/26|0)):'')+String.fromCharCode(65+i%26),XH='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',NS='http://schemas.openxmlformats.org/',SS=`xmlns="${NS}spreadsheetml/2006/main"`;
 const lembarX=(rows,lebar,dv='')=>`${XH}<worksheet ${SS}><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${lebar.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.map((b,y)=>`<row r="${y+1}">${b.map((v,x)=>{if(v==='')return'';const a=`r="${kol(x)}${y+1}" s="${y?0:1}"`;return typeof v==='number'?`<c ${a}><v>${v}</v></c>`:`<c ${a} t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`}).join('')}</row>`).join('')}</sheetData>${dv}</worksheet>`;
-const TG=t=>t.split(' ').slice(0,2).join(' ').replace('Januari','Jan');
-const PERAN=[...PEM.map(k=>k[0]),...MEJA.map(k=>k[0]),...SIR.map(k=>k[0])].map(k=>[k,NAMA[k]]).concat([['cd','Cadangan']]),KP=()=>titik(TIM[0]).flatMap(x=>JAM.map((_,s)=>`${TG(x.tgl)} sesi ${s+1} (opsional)`));
+const PERAN=[...PEM.map(k=>k[0]),...MEJA.map(k=>k[0]),...SIR.map(k=>k[0])].map(k=>[k,NAMA[k]]).concat([['cd','Cadangan']]),KP=()=>HK().flatMap(h=>JAM.map((_,s)=>`${h} sesi ${s+1} (opsional)`));
 const buatExcel=()=>{
  const P=[['No','Nama','Peran','Tim',...KP()]];
  for(const m of TIM)for(const[g,l]of LS.slice(0,2))for(const p of anggota(m,g))P.push([P.length,p,g==='op'?l:'Tim Medis',nt(m)]);
  if(P.length===1)for(let i=1;i<=150;i++)P.push([i,'','','']);
- const R=[['Layanan','Role','Jumlah per sesi'],...SEMUA.map(([g,r,l])=>[g,l,D[0].sesi[1][peran(r)[0]].length])];
+ const R=[['Layanan','Role','Jumlah per sesi','','Pilihan tim'],...SEMUA.map(([g,r,l],i)=>[g,l,D[0].sesi[1][peran(r)[0]].length,'',TIM[i]?nt(TIM[i]):''])];
  const T=[['Bagian','Petunjuk'],
   ['Mulai','Isi lembar Peserta, satu orang satu baris. Cukup kolom B, C, dan D.'],
   ['Nama (wajib)','Nama tidak boleh sama.'],
   ['Peran (wajib)','Pilih Operator atau Tim Medis. Operator bertugas di meja sirkumsisi, Tim Medis mengisi posisi lainnya.'],
   ['Tim (wajib)','Pilih tim sesuai titik tugasnya. Setiap tim bertugas di dua titik, satu titik per hari.'],
-  ['Kolom E sampai T (opsional)','Kosongkan saja. Halaman siklus membagi posisi per sesi secara otomatis.'],
+  ['Kolom E dan seterusnya (opsional)','Kosongkan saja. Halaman siklus membagi posisi per sesi secara otomatis.'],
   ['Kapan kolom E diisi','Hanya bila seseorang harus di posisi tertentu. Tulis nama posisinya seperti di lembar Role, misalnya TTV, atau Cadangan.'],
   ['Tambah orang','Isi baris kosong mana pun. Orang tambahan mengisi posisi kosong atau menjadi cadangan.'],
   ['Hapus orang','Hapus seluruh barisnya.'],
   ['Lembar Role','Ubah angka Jumlah per sesi. Satu meja berisi satu operator, satu asisten steril, dan satu asisten non steril.'],
   ['Jam sesi',`${JAM.map((j,i)=>`Sesi ${i+1}: ${j}`).join(', ')}.`],
-  ['Visus dan Poli Obgyn','Hanya sesi 1 sampai 4, selesai pukul 12.00.'],
+  ['Visus dan Poli Obgyn','Hanya sesi 1 sampai 4, selesai pukul '+JAM[3].split('–')[1]+'.'],
   ['Sterilisator','Bertugas mulai sesi 2.'],
   ['Impor','Di halaman siklus, tekan Master Peserta Bakti Sosial, lalu Impor Excel. Kesalahan isian disebutkan bersama nomor barisnya.'],
-  ['Unduh lagi','Berkas yang diunduh memuat nama terbaru, tetapi kolom E sampai T selalu kosong.']];
- const dv=`<dataValidations count="2"><dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="C2:C500"><formula1>"Operator,Tim Medis"</formula1></dataValidation><dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="D2:D500"><formula1>"${TIM.map(m=>esc(nt(m))).join(',')}"</formula1></dataValidation></dataValidations>`;
+  ['Unduh lagi','Berkas yang diunduh memuat nama terbaru, tetapi kolom E dan seterusnya selalu kosong.']];
+ const dv=`<dataValidations count="2"><dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="C2:C500"><formula1>"Operator,Tim Medis"</formula1></dataValidation><dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="D2:D500"><formula1>Role!$E$2:$E$${TIM.length+1}</formula1></dataValidation></dataValidations>`;
  const dr=`<dataValidations count="1"><dataValidation type="whole" operator="between" showErrorMessage="1" sqref="C2:C${R.length}"><formula1>1</formula1><formula2>40</formula2></dataValidation></dataValidations>`;
- const L=[['Petunjuk',lembarX(T,[30,120])],['Peserta',lembarX(P,[6,38,14,40,...Array(16).fill(26)],dv)],['Role',lembarX(R,[16,52,18],dr)]],rel=`${NS}officeDocument/2006/relationships`,ct='application/vnd.openxmlformats-officedocument.spreadsheetml.';
+ const L=[['Petunjuk',lembarX(T,[30,120])],['Peserta',lembarX(P,[6,38,14,40,...KP().map(()=>26)],dv)],['Role',lembarX(R,[16,52,18,4,40],dr)]],rel=`${NS}officeDocument/2006/relationships`,ct='application/vnd.openxmlformats-officedocument.spreadsheetml.';
  return zip([['[Content_Types].xml',`${XH}<Types xmlns="${NS}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${ct}sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${ct}styles+xml"/>${L.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="${ct}worksheet+xml"/>`).join('')}</Types>`],
   ['_rels/.rels',`${XH}<Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
   ['xl/workbook.xml',`${XH}<workbook ${SS} xmlns:r="${rel}"><sheets>${L.map(([n],i)=>`<sheet name="${n}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`],
@@ -324,11 +362,11 @@ const bacaXlsx=async buf=>{const v=new DataView(buf),u=new Uint8Array(buf),de=ne
 const bacaCsv=t=>{t=t.replace(/^\ufeff/,'');const j=(t.split('\n')[0].match(/[;,\t]/)||[','])[0],B=[[]];let c='',k=false;for(let i=0;i<=t.length;i++){const x=t[i];if(k){if(x==='"'){if(t[i+1]==='"'){c+='"';i++}else k=false}else c+=x??''}else if(x==='"')k=true;else if(x===j||x==='\n'||x===undefined){B.at(-1).push(c.replace(/\r$/,''));c='';if(x==='\n')B.push([])}else c+=x}return B};
 const kc=t=>rapi(String(t??'')).toLowerCase();
 const impor=LB_=>{const cari=(...h)=>{for(const S of LB_){const i=S.findIndex(b=>h.every(k=>b.map(kc).includes(k)));if(i>=0)return{kl:h.map(k=>S[i].map(kc).indexOf(k)),b:S.slice(i+1),n:i+2,hd:S[i].map(kc)}}};
- const P=cari('nama','peran','tim')||cari('nama','kelompok','tim'),R=cari('layanan','role','jumlah per sesi'),salah=[],baruM=new Map(),jml=[],kp=P?KP().map(h=>P.hd.findIndex(a=>a.replace(/^peran /,'')===kc(h))):[];
+ const P=cari('nama','peran','tim')||cari('nama','kelompok','tim'),R=cari('layanan','role','jumlah per sesi'),salah=[],baruM=new Map(),jml=[],kp=[];let ph=-1,pa;P?.hd.forEach((t,c)=>{const k=t.match(/^(?:peran )?(.+) sesi (\d+)/);if(!k||+k[2]<1||+k[2]>JAM.length)return;if(k[1]!==pa){pa=k[1];ph++}kp[ph*JAM.length+ +k[2]-1]=c});
  if(!P&&!R)return pesan('Berkas tidak dikenali. Pakai format dari tombol Unduh Excel.',1);
  P?.b.forEach((b,i)=>{const[p,g,m]=P.kl.map(k=>rapi(b[k]??''));if(!p&&!g&&!m)return;const G=LS.slice(0,2).find(l=>kc(l[1])===kc(g))?.[0],M=TIM.find(k=>kc(nt(k))===kc(m)),w=`Peserta baris ${P.n+i}`;
-  if(!p)salah.push(`${w}: nama kosong`);else if(baruM.has(kc(p)))salah.push(`${w}: ${p} tertulis dua kali`);else if(!G)salah.push(`${w}: Peran harus Operator atau Tim Medis`);else if(!M)salah.push(`${w}: Tim tidak dikenali`);
-  const Z=kp.map((c,i)=>{const t=c<0?'':rapi(b[c]??'');if(!t)return;const y=PERAN.filter(a=>kc(a[1])===kc(t)||kc(a[1].split(', ')[1])===kc(t)),z=y.length===1&&y[0][0];
+  if(!p)salah.push(`${w}: nama kosong`);else if(baruM.has(kc(p)))salah.push(`${w}: ${p} tertulis dua kali`);else if(!G)salah.push(`${w}: Peran harus Operator atau Tim Medis`);else if(!M)salah.push(`${w}: Tim tidak dikenali. Pilihannya: ${TIM.map(nt).join(', atau ')}`);
+  const Z=Array.from(kp,(c,i)=>{const t=c===undefined?'':rapi(b[c]??'');if(!t)return;if(M&&i>=titik(M).length*JAM.length){salah.push(`${w}: tim ini hanya punya ${titik(M).length} titik`);return}const y=PERAN.filter(a=>kc(a[1])===kc(t)||kc(a[1].split(', ')[1])===kc(t)),z=y.length===1&&y[0][0];
    if(y.length>1)salah.push(`${w}: tulis ${y.map(a=>a[1]).join(' atau ')}`);else if(!z)salah.push(`${w}: posisi ${t} tidak dikenali`);else if(G&&z!=='cd'&&isOp(z)!==(G==='op'))salah.push(`${w}: ${G==='op'?'Operator hanya bisa menjadi operator atau cadangan':`Tim medis tidak bisa menjadi ${t}`}`);return z});
   baruM.set(kc(p),[p,M,G,Z])});
  if(P&&!baruM.size)salah.push('Lembar Peserta tidak berisi nama');
@@ -352,6 +390,7 @@ const impor=LB_=>{const cari=(...h)=>{for(const S of LB_){const i=S.findIndex(b=
 $('mdl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(buatExcel());a.download='Master-Peserta-Bakti-Sosial.xlsx';a.click()};
 $('mim').onclick=()=>$('mfile').click();
 $('mfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let L;try{L=/\.csv$/i.test(f.name)?[bacaCsv(await f.text())]:await bacaXlsx(await f.arrayBuffer())}catch{return pesan('Berkas tidak bisa dibaca. Simpan sebagai .xlsx atau .csv, lalu coba lagi.',1)}impor(L)};
+segar();
 const [hv,ht,hg]=location.hash.slice(1).split('-');if(BAG[hv]){view=hv;if(ht)$('t').value=ht;if(hg)gaya=hg}
 draw();
 if(SRV){stat('Memuat siklus...');ambil().then(()=>{draw()},()=>stat('Siklus terbaru tidak bisa dimuat. Yang tampil mungkin versi lama. Muat ulang halaman ini.',1))}
