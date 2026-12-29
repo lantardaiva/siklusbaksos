@@ -198,18 +198,20 @@ const sesiBaru=(L,s,[md,op])=>{const S={};for(const r in L)S[r]=TUTUP(r,s)||/res
 // siklus lama hanya sampai 12.00: tambah sesi siang
 const lengkapi=()=>{segar();for(const x of D)while(x.sesi.length<JAM.length)x.sesi.push(sesiBaru(x.sesi[1],x.sesi.length,orangTim(x)));isi()};
 const api=(method,body)=>fetch('/api/siklus',{method,body,headers:method==='GET'?{}:{'x-kode-admin':kode},signal:AbortSignal.timeout(20000)});
+const sebab=e=>e.name==='Error'?`Penyimpanan situs bermasalah: ${e.message}`:'Periksa internet Anda.';
+const tolak=async a=>{throw Error((await a.json().catch(()=>({}))).galat||'kode '+a.status)};
 const ambil=async()=>{let a=await api(masukAdmin===ADM&&kode?'POST':'GET');if(a.status===401){lupa();a=await api('GET')}
  if(a.status===503||a.status===404){server=false;siap=true;stat(admin()?'Penyimpanan bersama belum aktif. Perubahan hanya tersimpan di browser ini.':'',1);return}
- if(!a.ok)throw Error(a.status);const j=await a.json();if(j.data){if(Array.isArray(j.data[0]))j.data.forEach((S,i)=>D[i].sesi=S);else D=j.data;lengkapi();urung=[];try{localStorage.setItem(KEY,JSON.stringify(D))}catch{}}versi=j.v;server=siap=true;macet=kotor=false;stat('')};
-const muatUlang=async()=>{try{await ambil();draw();if($('mp').open)gambar()}catch{stat('Versi terbaru tidak bisa dimuat. Periksa internet Anda.',1,1)}};
+ if(!a.ok)await tolak(a);const j=await a.json();if(j.data){if(Array.isArray(j.data[0]))j.data.forEach((S,i)=>D[i].sesi=S);else D=j.data;lengkapi();urung=[];try{localStorage.setItem(KEY,JSON.stringify(D))}catch{}}versi=j.v;server=siap=true;macet=kotor=false;stat('')};
+const muatUlang=async()=>{try{await ambil();draw();if($('mp').open)gambar()}catch(e){stat('Versi terbaru tidak bisa dimuat. '+sebab(e),1,1)}};
 const jadwal=(ms=1500)=>{kotor=true;if(macet)return;if(ms<5000)stat('Menyimpan ke situs...');clearTimeout(tunda);tunda=setTimeout(kirim,ms)};
 const kirim=async()=>{if(sibuk||macet)return;sibuk=true;kotor=false;let ulang=0;
  try{const a=await api('PUT',JSON.stringify({v:versi,data:D}));
   if(a.status===409){macet=kotor=true;stat('Belum tersimpan, karena siklus baru saja diubah di tempat lain. Muat versi terbaru, lalu ulangi perubahan Anda.',1,1)}
   else if(a.status===401){macet=kotor=true;stat('Belum tersimpan, karena kode admin tidak diterima. Tekan Kunci, lalu masukkan kode lagi.',1)}
-  else if(!a.ok)throw Error(a.status);
+  else if(!a.ok)await tolak(a);
   else{versi=(await a.json()).v;if(!kotor)stat(`Tersimpan di situs pukul ${new Date().toTimeString().slice(0,5).replace(':','.')}. Pengunjung melihatnya dalam satu sampai dua menit.`)}
- }catch{kotor=true;ulang=10000;stat('Belum tersimpan di situs. Dicoba lagi otomatis, jangan tutup halaman ini.',1)}
+ }catch(e){kotor=true;ulang=10000;stat('Belum tersimpan di situs. '+sebab(e)+' Dicoba lagi otomatis, jangan tutup halaman ini.',1)}
  sibuk=false;if(kotor)jadwal(ulang||1500)};
 addEventListener('beforeunload',e=>{if(server&&(kotor||sibuk))e.preventDefault()});
 // ---- Master peserta. Keanggotaan dibaca langsung dari siklus: tiap orang ada tepat sekali di tiap sesi (bertugas atau cadangan).
@@ -294,7 +296,7 @@ $('kf').onsubmit=async e=>{e.preventDefault();if(!globalThis.crypto?.subtle)retu
  $('ko').disabled=true;const en=new TextEncoder(),b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:en.encode('siklusbaksos'),iterations:600000},await crypto.subtle.importKey('raw',en.encode($('ki').value.toUpperCase().replace(/[^A-Z0-9]/g,'')||' '),'PBKDF2',false,['deriveBits']),256),x=btoa(String.fromCharCode(...new Uint8Array(b)));$('ko').disabled=false;
  if(x!==ADM){$('ke').textContent='Kode salah.';$('ki').select();return}
  masukAdmin=x;kode=$('ki').value.toUpperCase().replace(/[^A-Z0-9]/g,'');try{sessionStorage.setItem('adm',x);sessionStorage.setItem('kode',kode)}catch{}
- if(SRV)try{await ambil()}catch{lupa();$('ke').textContent='Versi terbaru tidak bisa dimuat. Periksa internet Anda, lalu coba lagi.';return}
+ if(SRV)try{await ambil()}catch(e){lupa();$('ke').textContent='Versi terbaru tidak bisa dimuat. '+sebab(e);return}
  if(!admin()){$('ke').textContent='Kode tidak diterima server.';return}
  $('k').close();draw();bukaMaster();if(server&&versi===null&&all().length)jadwal()};
 $('mx').onclick=()=>$('mp').close();

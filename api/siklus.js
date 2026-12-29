@@ -11,6 +11,11 @@ const jawab = (isi, status = 200, cache = 'no-store') => Response.json(isi, { st
 const aktif = () => process.env.BLOB_STORE_ID || process.env.BLOB_READ_WRITE_TOKEN;
 const versi = (etag) => etag.replace(/^W\//, '');
 
+// galat Blob diteruskan ke halaman, supaya admin tahu apa yang perlu diperbaiki di Vercel
+const aman = (f) => async (request) => {
+  try { return await f(request); } catch (e) { console.error(e); return jawab({ galat: String(e?.message ?? e).slice(0, 200) }, 502); }
+};
+
 const kodeBenar = async (request) => {
   const kode = request.headers.get('x-kode-admin') ?? '';
   if (!/^[A-Z0-9]{10}$/.test(kode)) return false;
@@ -34,18 +39,18 @@ const sah = (data) =>
   data.every((x) => x && typeof x === 'object' && teksPendek(x.nama, 80) && /^[A-Z]$/.test(x.tim) && /^[A-Z][a-z]+$/.test(x.hari) &&
     /^\d{1,2} [A-Z][a-z]+ \d{4}$/.test(x.tgl) && sahAcara(x.acara) && Array.isArray(x.sesi) && x.sesi.length === 8 && x.sesi.every(sahSesi));
 
-export async function GET() {
+export const GET = aman(async () => {
   if (!aktif()) return jawab({}, 503);
   return jawab(await baca(true), 200, 'public, max-age=0, s-maxage=30');
-}
+});
 
-export async function POST(request) {
+export const POST = aman(async (request) => {
   if (!aktif()) return jawab({}, 503);
   if (!(await kodeBenar(request))) return jawab({}, 401);
   return jawab(await baca(false));
-}
+});
 
-export async function PUT(request) {
+export const PUT = aman(async (request) => {
   if (!aktif()) return jawab({}, 503);
   if (!(await kodeBenar(request))) return jawab({}, 401);
   const teks = await request.text();
@@ -60,4 +65,4 @@ export async function PUT(request) {
     if (e instanceof BlobPreconditionFailedError || (!isi.v && (await baca(false)).v)) return jawab({}, 409);
     throw e;
   }
-}
+});
