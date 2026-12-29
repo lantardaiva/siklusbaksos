@@ -142,7 +142,7 @@ function draw(){
  $('g').hidden=view==='orang';$('g').innerHTML=GAYA.map(([k,l])=>`<button data-g="${k}" class="${k===gaya?'on':''}" aria-pressed="${k===gaya}">${l}</button>`).join('');
  document.body.dataset.s=ss;$('sesi').hidden=view==='orang';$('sesi').innerHTML=JAM.map((j,i)=>`<button data-s="${i}" class="${i===ss?'on':''}" aria-pressed="${i===ss}">Sesi ${i+1}</button>`).join('');
  const ada=all().length;document.body.classList.toggle('kosong',!ada);
- $('hint').textContent=!ada?'Belum ada peserta. Tekan Master Peserta Bakti Sosial, lalu Impor Excel. Kolom peran per sesi (E dan seterusnya) di Excel opsional.':view==='orang'?'':'Ketuk satu nama untuk menukarnya. Pertukaran hanya di sesi yang sama dan dalam kelompok yang sama (operator atau tim medis), jadi tidak ada orang yang bertugas ganda.';
+ $('hint').textContent=!ada?'Belum ada peserta. Tekan Master Peserta Bakti Sosial, lalu Impor Excel. Di Excel cukup isi Nama, Peran, dan Tim.':view==='orang'?'':'Ketuk satu nama untuk menukarnya. Pertukaran hanya di sesi yang sama dan dalam kelompok yang sama (operator atau tim medis), jadi tidak ada orang yang bertugas ganda.';
 }
 $('t').innerHTML='<option value="semua">Semua titik</option>'+D.map((x,i)=>`<option value="${i}">${esc(x.nama)} (${x.hari})</option>`).join('');$('t').value='0';
 $('t').onchange=draw;
@@ -242,28 +242,28 @@ const zip=F=>{const en=new TextEncoder(),out=[],cd=[];let pos=0;
 const kol=i=>(i>25?String.fromCharCode(64+(i/26|0)):'')+String.fromCharCode(65+i%26),XH='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',NS='http://schemas.openxmlformats.org/',SS=`xmlns="${NS}spreadsheetml/2006/main"`;
 const lembarX=(rows,lebar,dv='')=>`${XH}<worksheet ${SS}><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${lebar.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.map((b,y)=>`<row r="${y+1}">${b.map((v,x)=>{if(v==='')return'';const a=`r="${kol(x)}${y+1}" s="${y?0:1}"`;return typeof v==='number'?`<c ${a}><v>${v}</v></c>`:`<c ${a} t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`}).join('')}</row>`).join('')}</sheetData>${dv}</worksheet>`;
 const TG=t=>t.split(' ').slice(0,2).join(' ').replace('Januari','Jan');
-const PERAN=[...PEM.map(k=>k[0]),...MEJA.map(k=>k[0]),...SIR.map(k=>k[0])].map(k=>[k,NAMA[k]]).concat([['cd','Cadangan']]),KP=()=>titik(TIM[0]).flatMap(x=>JAM.map((_,s)=>`Peran ${TG(x.tgl)} sesi ${s+1} (opsional)`));
+const PERAN=[...PEM.map(k=>k[0]),...MEJA.map(k=>k[0]),...SIR.map(k=>k[0])].map(k=>[k,NAMA[k]]).concat([['cd','Cadangan']]),KP=()=>titik(TIM[0]).flatMap(x=>JAM.map((_,s)=>`${TG(x.tgl)} sesi ${s+1} (opsional)`));
 const buatExcel=()=>{
- const P=[['No','Nama','Kelompok','Tim',...KP()]];
- for(const m of TIM)for(const[g,l]of LS.slice(0,2))for(const p of anggota(m,g))P.push([P.length,p,l,nt(m)]);
+ const P=[['No','Nama','Peran','Tim',...KP()]];
+ for(const m of TIM)for(const[g,l]of LS.slice(0,2))for(const p of anggota(m,g))P.push([P.length,p,g==='op'?l:'Tim Medis',nt(m)]);
  if(P.length===1)for(let i=1;i<=150;i++)P.push([i,'','','']);
- const R=[['Layanan','Role','Jumlah per sesi'],...SEMUA.map(([g,r,l])=>[g,l,D[0].sesi[1][peran(r)[0]].length])],Q=[['Daftar peran'],...PERAN.map(([,l])=>[l])];
+ const R=[['Layanan','Role','Jumlah per sesi'],...SEMUA.map(([g,r,l])=>[g,l,D[0].sesi[1][peran(r)[0]].length])];
  const T=[['Bagian','Petunjuk'],
-  ['Mulai','Isi lembar Peserta, satu orang satu baris. Yang wajib hanya kolom B, C, dan D.'],
-  ['Kolom B sampai D (wajib)','Nama, Kelompok, dan Tim. Nama tidak boleh sama. Kelompok dan Tim dipilih dari dropdown.'],
-  ['Kelompok','Operator hanya bertugas sebagai operator di meja sirkumsisi. Tim medis mengisi semua peran lain.'],
-  ['Tim','Setiap tim bertugas di dua titik, satu titik per hari.'],
-  ['Kolom E sampai L (opsional)','Peran per sesi, dipilih dari dropdown. Boleh dikosongkan semua, dan halaman siklus akan membagi perannya secara merata.'],['Kapan kolom E diisi','Hanya bila seseorang harus memegang peran tertentu di sesi tertentu. Boleh diisi untuk sebagian orang saja.'],
-  ['Peran yang dipilih','Peran itu dipakai apa adanya. Nomor meja sirkumsisi diatur oleh halaman siklus.'],
+  ['Mulai','Isi lembar Peserta, satu orang satu baris. Cukup kolom B, C, dan D.'],
+  ['Nama (wajib)','Nama tidak boleh sama.'],
+  ['Peran (wajib)','Pilih Operator atau Tim Medis. Operator bertugas di meja sirkumsisi, Tim Medis mengisi posisi lainnya.'],
+  ['Tim (wajib)','Pilih tim sesuai titik tugasnya. Setiap tim bertugas di dua titik, satu titik per hari.'],
+  ['Kolom E sampai L (opsional)','Kosongkan saja. Halaman siklus membagi posisi per sesi secara otomatis.'],
+  ['Kapan kolom E diisi','Hanya bila seseorang harus di posisi tertentu. Tulis nama posisinya seperti di lembar Role, misalnya TTV, atau Cadangan.'],
   ['Tambah orang','Isi baris kosong mana pun. Orang tambahan mengisi posisi kosong atau menjadi cadangan.'],
   ['Hapus orang','Hapus seluruh barisnya.'],
   ['Lembar Role','Ubah angka Jumlah per sesi. Satu meja berisi satu operator, satu asisten steril, dan satu asisten non steril.'],
-  ['Sterilisator','Bertugas mulai sesi 2, jadi tidak bisa dipilih di sesi 1.'],
+  ['Sterilisator','Bertugas mulai sesi 2, jadi tidak bisa diisi di sesi 1.'],
   ['Impor','Di halaman siklus, tekan Master Peserta Bakti Sosial, lalu Impor Excel. Kesalahan isian disebutkan bersama nomor barisnya.'],
   ['Unduh lagi','Berkas yang diunduh memuat nama terbaru, tetapi kolom E sampai L selalu kosong.']];
- const dv=`<dataValidations count="3"><dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="C2:C500"><formula1>"Operator,Tim medis"</formula1></dataValidation><dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="D2:D500"><formula1>"${TIM.map(m=>esc(nt(m))).join(',')}"</formula1></dataValidation><dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="E2:L500"><formula1>'Daftar Peran'!$A$2:$A$${Q.length}</formula1></dataValidation></dataValidations>`;
+ const dv=`<dataValidations count="2"><dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="C2:C500"><formula1>"Operator,Tim Medis"</formula1></dataValidation><dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="D2:D500"><formula1>"${TIM.map(m=>esc(nt(m))).join(',')}"</formula1></dataValidation></dataValidations>`;
  const dr=`<dataValidations count="1"><dataValidation type="whole" operator="between" showErrorMessage="1" sqref="C2:C${R.length}"><formula1>1</formula1><formula2>40</formula2></dataValidation></dataValidations>`;
- const L=[['Petunjuk',lembarX(T,[30,120])],['Peserta',lembarX(P,[6,38,14,40,...Array(8).fill(34)],dv)],['Role',lembarX(R,[16,52,18],dr)],['Daftar Peran',lembarX(Q,[36])]],rel=`${NS}officeDocument/2006/relationships`,ct='application/vnd.openxmlformats-officedocument.spreadsheetml.';
+ const L=[['Petunjuk',lembarX(T,[30,120])],['Peserta',lembarX(P,[6,38,14,40,...Array(8).fill(26)],dv)],['Role',lembarX(R,[16,52,18],dr)]],rel=`${NS}officeDocument/2006/relationships`,ct='application/vnd.openxmlformats-officedocument.spreadsheetml.';
  return zip([['[Content_Types].xml',`${XH}<Types xmlns="${NS}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${ct}sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${ct}styles+xml"/>${L.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="${ct}worksheet+xml"/>`).join('')}</Types>`],
   ['_rels/.rels',`${XH}<Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
   ['xl/workbook.xml',`${XH}<workbook ${SS} xmlns:r="${rel}"><sheets>${L.map(([n],i)=>`<sheet name="${n}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`],
@@ -280,12 +280,12 @@ const bacaXlsx=async buf=>{const v=new DataView(buf),u=new Uint8Array(buf),de=ne
 const bacaCsv=t=>{t=t.replace(/^\ufeff/,'');const j=(t.split('\n')[0].match(/[;,\t]/)||[','])[0],B=[[]];let c='',k=false;for(let i=0;i<=t.length;i++){const x=t[i];if(k){if(x==='"'){if(t[i+1]==='"'){c+='"';i++}else k=false}else c+=x??''}else if(x==='"')k=true;else if(x===j||x==='\n'||x===undefined){B.at(-1).push(c.replace(/\r$/,''));c='';if(x==='\n')B.push([])}else c+=x}return B};
 const kc=t=>rapi(String(t??'')).toLowerCase();
 const impor=LB_=>{const cari=(...h)=>{for(const S of LB_){const i=S.findIndex(b=>h.every(k=>b.map(kc).includes(k)));if(i>=0)return{kl:h.map(k=>S[i].map(kc).indexOf(k)),b:S.slice(i+1),n:i+2,hd:S[i].map(kc)}}};
- const P=cari('nama','kelompok','tim'),R=cari('layanan','role','jumlah per sesi'),salah=[],baruM=new Map(),jml=[],kp=P?KP().map(h=>P.hd.indexOf(kc(h))):[];
+ const P=cari('nama','peran','tim')||cari('nama','kelompok','tim'),R=cari('layanan','role','jumlah per sesi'),salah=[],baruM=new Map(),jml=[],kp=P?KP().map(h=>P.hd.findIndex(a=>a.replace(/^peran /,'')===kc(h))):[];
  if(!P&&!R)return pesan('Berkas tidak dikenali. Pakai format dari tombol Unduh Excel.',1);
  P?.b.forEach((b,i)=>{const[p,g,m]=P.kl.map(k=>rapi(b[k]??''));if(!p&&!g&&!m)return;const G=LS.slice(0,2).find(l=>kc(l[1])===kc(g))?.[0],M=TIM.find(k=>kc(nt(k))===kc(m)),w=`Peserta baris ${P.n+i}`;
-  if(!p)salah.push(`${w}: nama kosong`);else if(baruM.has(kc(p)))salah.push(`${w}: ${p} tertulis dua kali`);else if(!G)salah.push(`${w}: Kelompok harus Operator atau Tim medis`);else if(!M)salah.push(`${w}: Tim tidak dikenali`);
-  const Z=kp.map((c,i)=>{const t=c<0?'':rapi(b[c]??'');if(!t)return;const z=PERAN.find(a=>kc(a[1])===kc(t))?.[0];
-   if(!z)salah.push(`${w}: peran ${t} tidak dikenali`);else if(G&&z!=='cd'&&isOp(z)!==(G==='op'))salah.push(`${w}: ${G==='op'?'Operator hanya bisa menjadi operator atau cadangan':`Tim medis tidak bisa menjadi ${t}`}`);return z});
+  if(!p)salah.push(`${w}: nama kosong`);else if(baruM.has(kc(p)))salah.push(`${w}: ${p} tertulis dua kali`);else if(!G)salah.push(`${w}: Peran harus Operator atau Tim Medis`);else if(!M)salah.push(`${w}: Tim tidak dikenali`);
+  const Z=kp.map((c,i)=>{const t=c<0?'':rapi(b[c]??'');if(!t)return;const y=PERAN.filter(a=>kc(a[1])===kc(t)||kc(a[1].split(', ')[1])===kc(t)),z=y.length===1&&y[0][0];
+   if(y.length>1)salah.push(`${w}: tulis ${y.map(a=>a[1]).join(' atau ')}`);else if(!z)salah.push(`${w}: posisi ${t} tidak dikenali`);else if(G&&z!=='cd'&&isOp(z)!==(G==='op'))salah.push(`${w}: ${G==='op'?'Operator hanya bisa menjadi operator atau cadangan':`Tim medis tidak bisa menjadi ${t}`}`);return z});
   baruM.set(kc(p),[p,M,G,Z])});
  if(P&&!baruM.size)salah.push('Lembar Peserta tidak berisi nama');
  R?.b.forEach((b,i)=>{const[g,l,n]=R.kl.map(k=>rapi(b[k]??''));if(!g&&!l&&!n)return;const x=SEMUA.find(a=>kc(a[0])===kc(g)&&kc(a[2])===kc(l)),w=`Role baris ${R.n+i}`;if(!x)salah.push(`${w}: role ${l} tidak dikenali`);else if(!/^\d+$/.test(n)||+n<1||+n>40)salah.push(`${w}: jumlah harus angka 1 sampai 40`);else jml.push([x[1],+n])});
